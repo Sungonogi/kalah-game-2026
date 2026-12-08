@@ -303,6 +303,23 @@ func (db *db) saveGame(ctx context.Context, tx *sql.Tx, game *kgp.Game) error {
 	if game.Id == 0 {
 		north, south := game.North.User(), game.South.User()
 
+		// check if north/south exist and recreate agent if deleted by cleanup (f.e. Bots/ DefaultUser)
+		for _, u := range []*kgp.User{north, south} {
+			var exists bool
+			err := tx.Stmt(db.queries["select-agent-exists"]).
+				QueryRowContext(ctx, u.Id).Scan(&exists)
+			if err != nil {
+				return err
+			}
+
+			if !exists {
+				u.Id = 0
+				if err := db.saveUser(ctx, tx, u); err != nil {
+					return err
+				}
+			}
+		}
+
 		size, init := game.Board.Type()
 		kgp.Debug.Printf("Saving game with SID %d and NID %d",
 			south.Id, north.Id)
@@ -319,6 +336,15 @@ func (db *db) saveGame(ctx context.Context, tx *sql.Tx, game *kgp.Game) error {
 			return err
 		}
 		game.Id = uint64(id)
+
+		// update last_used on game creation
+		_, err = tx.Stmt(db.commands["update-agent-activity"]).ExecContext(ctx,
+			north.Id, south.Id)
+		if err != nil {
+			log.Print(err)
+			return err
+		}
+
 	} else {
 		_, err := tx.Stmt(db.commands["update-game"]).ExecContext(ctx,
 			game.State.String(), game.Id)
@@ -491,6 +517,20 @@ func (db *db) Start(st *cmd.State, conf *cmd.Conf) {
 			return
 		}
 		kgp.Debug.Println("Deleted", n, "old games")
+
+		res, err = db.commands["delete-agents"].Exec()
+		if err != nil {
+			log.Print(err)
+			return
+		}
+
+		n, err = res.RowsAffected()
+		if err != nil {
+			log.Print(err)
+			return
+		}
+		log.Println("Deleted", n, "old agents")
+
 		// https://www.sqlite.org/pragma.html#pragma_optimize
 		_, err = db.write.Exec("PRAGMA optimize;")
 		if err != nil {

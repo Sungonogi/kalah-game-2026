@@ -58,7 +58,7 @@ func init() {
 	flag.StringVar(&def.Database.File, "db", def.Database.File,
 		"File to use for the database")
 	flag.DurationVar(&def.Database.Cleanup, "cleanup", def.Database.Cleanup,
-		"How frequently to clean up old games (older than a week)")
+		"How often to check if old games (2 weeks) or agents (4 months) should be cleaned up")
 
 	flag.BoolVar(&def.Proto.Ping, "ping", def.Proto.Ping,
 		"Enable ping as a keepalive check")

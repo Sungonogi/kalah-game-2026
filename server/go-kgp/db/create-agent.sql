@@ -5,5 +5,6 @@ CREATE TABLE IF NOT EXISTS agent (
 	token BLOB UNIQUE,
 	name TEXT,
 	descr TEXT,
-	author TEXT
+	author TEXT,
+	last_used DATETIME DEFAULT CURRENT_TIMESTAMP
 );
