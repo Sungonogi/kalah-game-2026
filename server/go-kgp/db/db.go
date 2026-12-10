@@ -306,7 +306,7 @@ func (db *db) saveGame(ctx context.Context, tx *sql.Tx, game *kgp.Game) error {
 		// check if north/south exist and recreate agent if deleted by cleanup (f.e. Bots/ DefaultUser)
 		for _, u := range []*kgp.User{north, south} {
 			var exists bool
-			err := tx.Stmt(db.queries["select-agent-exists"]).
+			err := tx.Stmt(db.queries["check-agent-exists"]).
 				QueryRowContext(ctx, u.Id).Scan(&exists)
 			if err != nil {
 				return err
