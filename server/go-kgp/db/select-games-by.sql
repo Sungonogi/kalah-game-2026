@@ -7,4 +7,4 @@ WHERE game.north == ?1 OR game.south == ?1
 GROUP BY game.id
 ORDER BY MAX(move.played) DESC
 LIMIT 50
-OFFSET ?2 * 100;
+OFFSET ?2 * 50;

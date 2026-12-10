@@ -6,4 +6,4 @@ FROM game INNER JOIN move ON game.id = move.game
 GROUP BY game.id
 ORDER BY game.id DESC
 LIMIT 50
-OFFSET ?1 * 100;
+OFFSET ?1 * 50;
