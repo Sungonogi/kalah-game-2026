@@ -400,14 +400,11 @@ func (db *db) saveUser(ctx context.Context, tx *sql.Tx, u *kgp.User) error {
 insert:
 
 	kgp.Debug.Printf("Saving user with %q token %q", u.Name, u.Token)
-	res, err := tx.Stmt(db.commands["insert-agent"]).ExecContext(ctx,
-		u.Token, u.Name, u.Descr, u.Author)
+	err := tx.Stmt(db.commands["insert-agent"]).
+		QueryRowContext(ctx, u.Token, u.Name, u.Descr, u.Author).
+		Scan(&u.Id)
 	if err != nil {
 		return fmt.Errorf("Failed to save agent %q: %w", u.Name, err)
-	}
-	u.Id, err = res.LastInsertId()
-	if err != nil {
-		return fmt.Errorf("Failed to fetch agent ID: %w", err)
 	}
 	kgp.Debug.Printf("Assigned user %q ID %d", u.Name, u.Id)
 
