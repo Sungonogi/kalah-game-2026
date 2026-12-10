@@ -265,11 +265,10 @@ func MakeFIFO() cmd.Scheduler {
 	return cmd.Scheduler(&fifo{
 		accs: map[uint][]float64{
 			2:  {1},
-			4:  {0.4, 1},
-			6:  {0.4, 0.75, 0.9, 1},
-			8:  {0.4, 0.75, 0.9, 1},
-			10: {0.4, 0.75, 0.9},
-			12: {0.4, 0.75},
+			4:  {0.75, 0.9, 1},
+			6:  {0.75, 0.9, 1},
+			8:  {0.9, 1},
+			10: {1},
 		},
 		add:  make(chan kgp.Agent, 16),
 		rem:  make(chan kgp.Agent, 16),
